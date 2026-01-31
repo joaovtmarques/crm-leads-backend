@@ -1,11 +1,22 @@
-/* eslint-disable no-undef */
-/* eslint-disable @typescript-eslint/no-require-imports */
+/* eslint-disable */
 const js = require("@eslint/js");
 const tseslint = require("typescript-eslint");
 
 module.exports = [
-  js.configs.recommended,
+  {
+    files: ["eslint.config.cjs"],
+    languageOptions: {
+      env: {
+        node: true,
+      },
+    },
+    rules: {
+      "no-undef": "off",
+      "@typescript-eslint/no-unused-vars": "off",
+    },
+  },
 
+  js.configs.recommended,
   ...tseslint.configs.recommended,
 
   {
@@ -13,7 +24,8 @@ module.exports = [
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: {
-        project: "./tsconfig.json",
+        project: "./tsconfig.eslint.json",
+        tsconfigRootDir: __dirname,
         sourceType: "module",
       },
     },

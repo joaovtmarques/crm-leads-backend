@@ -7,13 +7,153 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Lead {
-  id        String   @id @default(cuid())
-  name      String
-  email     String?  @unique
-  phone     String?
-  status    String   @default("new")
-  notes     String?
+enum UserRole {
+  ADMIN
+  CONSULTANT
+  AFFILIATE
+}
+
+enum LeadStatus {
+  NEW
+  APPROVED
+  REJECTED
+  CONVERTED
+}
+
+enum WithdrawalStatus {
+  PENDING
+  AWAITING_PAYMENT
+  PAID
+  REJECTED
+}
+
+model User {
+  id       String   @id @default(cuid())
+  name     String
+  email    String   @unique
+  password String
+  phone    String?
+  cpf      String?
+  role     UserRole
+  active   Boolean  @default(true)
+
+  consultant ConsultantProfile?
+  affiliate  AffiliateProfile?
+
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  purchases Purchase[]
+}
+
+model ConsultantProfile {
+  id     String  @id @default(cuid())
+  userId String  @unique
+  city   String?
+  state  String?
+
+  user  User   @relation(fields: [userId], references: [id])
+  leads Lead[]
+
   createdAt DateTime @default(now())
+}
+
+model AffiliateProfile {
+  id            String  @id @default(cuid())
+  userId        String  @unique
+  balance       Decimal @default(0)
+  approvedLeads Int     @default(0)
+
+  user        User                @relation(fields: [userId], references: [id])
+  commissions Commission[]
+  withdrawals WithdrawalRequest[]
+
+  createdAt DateTime @default(now())
+  leads     Lead[]
+}
+
+model Lead {
+  id           String  @id @default(cuid())
+  name         String
+  email        String?
+  phone        String
+  vehiclePlate String
+  vehicleBrand String?
+  vehicleModel String?
+  vehicleYear  Int?
+  vehicleType  String
+  city         String
+  state        String
+  notes        String?
+  urgent       Boolean @default(false)
+
+  status LeadStatus @default(NEW)
+
+  consultantId String?
+  affiliateId  String?
+
+  consultant ConsultantProfile? @relation(fields: [consultantId], references: [id])
+  affiliate  AffiliateProfile?  @relation(fields: [affiliateId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Package {
+  id         String  @id @default(cuid())
+  name       String  @unique
+  leads      Int
+  bonus      Int
+  totalLeads Int
+  price      Decimal
+  order      Int
+  active     Boolean @default(true)
+  highlight  Boolean @default(false)
+
+  purchases Purchase[]
+
+  createdAt DateTime @default(now())
+}
+
+model Purchase {
+  id        String @id @default(cuid())
+  userId    String
+  packageId String
+  remaining Int
+
+  user    User    @relation(fields: [userId], references: [id])
+  package Package @relation(fields: [packageId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model Commission {
+  id          String  @id @default(cuid())
+  affiliateId String
+  leadId      String
+  value       Decimal
+
+  affiliate AffiliateProfile @relation(fields: [affiliateId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model WithdrawalRequest {
+  id          String           @id @default(cuid())
+  affiliateId String
+  amount      Decimal
+  status      WithdrawalStatus @default(PENDING)
+
+  affiliate AffiliateProfile @relation(fields: [affiliateId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SystemConfig {
+  id                    String  @id @default(cuid())
+  commissionPerLead     Decimal
+  minLeadsForWithdrawal Int
+  emergencyCommission   Boolean @default(false)
+
   updatedAt DateTime @updatedAt
 }
