@@ -27,6 +27,11 @@ enum WithdrawalStatus {
   REJECTED
 }
 
+enum PurchaseType {
+  PAID
+  BONUS
+}
+
 model User {
   id       String   @id @default(cuid())
   name     String
@@ -36,6 +41,7 @@ model User {
   cpf      String?
   role     UserRole
   active   Boolean  @default(true)
+  credits  Int      @default(0)
 
   consultant ConsultantProfile?
   affiliate  AffiliateProfile?
@@ -43,6 +49,7 @@ model User {
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   purchases Purchase[]
+  leads     Lead[]
 }
 
 model ConsultantProfile {
@@ -91,11 +98,14 @@ model Lead {
   consultantId String?
   affiliateId  String?
 
-  consultant ConsultantProfile? @relation(fields: [consultantId], references: [id])
-  affiliate  AffiliateProfile?  @relation(fields: [affiliateId], references: [id])
+  consultant   ConsultantProfile? @relation(fields: [consultantId], references: [id])
+  affiliate    AffiliateProfile?  @relation(fields: [affiliateId], references: [id])
+  consumedById String?
+  consumedBy   User?              @relation(fields: [consumedById], references: [id])
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  commissions Commission[]
 }
 
 model Package {
@@ -115,10 +125,11 @@ model Package {
 }
 
 model Purchase {
-  id        String @id @default(cuid())
+  id        String       @id @default(cuid())
   userId    String
   packageId String
   remaining Int
+  type      PurchaseType @default(PAID)
 
   user    User    @relation(fields: [userId], references: [id])
   package Package @relation(fields: [packageId], references: [id])
@@ -133,6 +144,7 @@ model Commission {
   value       Decimal
 
   affiliate AffiliateProfile @relation(fields: [affiliateId], references: [id])
+  lead      Lead             @relation(fields: [leadId], references: [id])
 
   createdAt DateTime @default(now())
 }
