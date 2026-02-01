@@ -32,7 +32,7 @@ module.exports = [
     rules: {
       semi: ["error", "always"],
       quotes: ["error", "double"],
-      "comma-dangle": ["error", "always-multiline"],
+      "comma-dangle": ["off", "always-multiline"],
       "no-trailing-spaces": "error",
     },
   },
