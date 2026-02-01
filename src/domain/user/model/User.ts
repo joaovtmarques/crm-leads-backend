@@ -1,14 +1,9 @@
+import type { UserRole } from "../enums/UserRole";
 import {
   RequiredFieldError,
   InsufficientCreditsError,
   InvalidCreditAmountError,
 } from "../errors/UserErrors";
-
-export enum UserRole {
-  ADMIN = "ADMIN",
-  CONSULTANT = "CONSULTANT",
-  AFFILIATE = "AFFILIATE",
-}
 
 export type UserProps = {
   id: string;
@@ -38,7 +33,6 @@ export class User {
       active?: boolean;
       credits?: number;
       createdAt?: Date;
-      // eslint-disable-next-line comma-dangle
     }
   ): User {
     const now = new Date();

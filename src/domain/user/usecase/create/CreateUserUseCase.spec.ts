@@ -1,12 +1,11 @@
-/* eslint-disable comma-dangle */
 import bcrypt from "bcryptjs";
 import { CreateUserUseCaseImpl } from "./CreateUserUseCaseImpl";
-import { UserRole } from "../../model/User";
 import {
   EmailAlreadyInUseError,
   RequiredFieldError,
 } from "../../errors/UserErrors";
 import { InMemoryUserRepository } from "../__tests__/ImMemoryUserRepository";
+import { UserRole } from "../../enums/UserRole";
 
 describe("CreateUserUseCaseImpl", () => {
   it("should create a user with hashed password", async () => {
