@@ -1,7 +1,7 @@
 import {
   RefreshTokenRecord,
   RefreshTokenRepository,
-} from "../../RefreshTokenRepository";
+} from "../../../repository/RefreshTokenRepository";
 
 export class InMemoryRefreshTokenRepository implements RefreshTokenRepository {
   private items: RefreshTokenRecord[] = [];

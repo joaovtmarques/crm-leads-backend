@@ -1,6 +1,5 @@
-/* eslint-disable comma-dangle */
 import { User } from "../../model/User";
-import type { UserRepository } from "../UserRepository";
+import type { UserRepository } from "../../repository/UserRepository";
 
 export class InMemoryUserRepository implements UserRepository {
   private items: User[] = [];

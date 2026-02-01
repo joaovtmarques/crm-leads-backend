@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
 import { RefreshTokenInvalidError } from "../../errors/AuthErrors";
 import { TokenService } from "../../services/TokenService";
-import { RefreshTokenRepository } from "../RefreshTokenRepository";
-import { UserRepository } from "../UserRepository";
+import { RefreshTokenRepository } from "../../repository/RefreshTokenRepository";
+import { UserRepository } from "../../repository/UserRepository";
 import type { RefreshSessionCommand } from "./RefreshSessionCommand";
 import type { RefreshSessionResult } from "./RefreshSessionResult";
 import type { RefreshSessionUseCase } from "./RefreshSessionUseCase";

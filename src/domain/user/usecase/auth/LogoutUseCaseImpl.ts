@@ -1,5 +1,5 @@
 import { TokenService } from "../../services/TokenService";
-import { RefreshTokenRepository } from "../RefreshTokenRepository";
+import { RefreshTokenRepository } from "../../repository/RefreshTokenRepository";
 import type { LogoutCommand } from "./LogoutCommand";
 import type { LogoutUseCase } from "./LogoutUseCase";
 

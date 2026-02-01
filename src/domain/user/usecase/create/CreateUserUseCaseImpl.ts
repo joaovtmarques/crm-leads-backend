@@ -5,7 +5,7 @@ import {
   RequiredFieldError,
 } from "../../errors/UserErrors";
 import { User } from "../../model/User";
-import type { UserRepository } from "../UserRepository";
+import type { UserRepository } from "../../repository/UserRepository";
 import type { CreateUserCommand } from "./CreateUserCommand";
 import type { CreateUserResult } from "./CreateUserResult";
 import type { CreateUserUseCase } from "./CreateUserUseCase";
