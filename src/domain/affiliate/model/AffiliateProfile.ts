@@ -6,7 +6,7 @@ import {
 export type AffiliateProfileProps = {
   id: string;
   userId: string;
-  balance: number;
+  balanceCents: number;
   approvedLeads: number;
   createdAt: Date;
 };
@@ -22,15 +22,15 @@ export class AffiliateProfile {
   static create(
     input: Omit<
       AffiliateProfileProps,
-      "balance" | "approvedLeads" | "createdAt"
+      "balanceCents" | "approvedLeads" | "createdAt"
       // eslint-disable-next-line comma-dangle
-    > & { balance?: number; approvedLeads?: number; createdAt?: Date }
+    > & { balanceCents?: number; approvedLeads?: number; createdAt?: Date }
   ): AffiliateProfile {
     const now = new Date();
 
     return new AffiliateProfile({
       ...input,
-      balance: input.balance ?? 0,
+      balanceCents: input.balanceCents ?? 0,
       approvedLeads: input.approvedLeads ?? 0,
       createdAt: input.createdAt ?? now,
     });
@@ -39,15 +39,16 @@ export class AffiliateProfile {
   private validate(): void {
     if (!this.props.id) throw new RequiredFieldError("id");
     if (!this.props.userId?.trim()) throw new RequiredFieldError("userId");
-    if (this.props.balance < 0)
-      throw new InvalidMoneyAmountError(this.props.balance);
+    if (this.props.balanceCents < 0)
+      throw new InvalidMoneyAmountError(this.props.balanceCents);
     if (this.props.approvedLeads < 0)
       throw new RequiredFieldError("approvedLeads");
   }
 
-  addBalance(amount: number): void {
-    if (amount <= 0) throw new InvalidMoneyAmountError(amount);
-    this.props.balance += amount;
+  addBalanceCents(amountCents: number): void {
+    if (!Number.isInteger(amountCents) || amountCents <= 0)
+      throw new InvalidMoneyAmountError(amountCents);
+    this.props.balanceCents += amountCents;
   }
 
   incrementApprovedLeads(by: number = 1): void {
@@ -59,8 +60,8 @@ export class AffiliateProfile {
     return this.props.id;
   }
 
-  get balance(): number {
-    return this.props.balance;
+  get balanceCents(): number {
+    return this.props.balanceCents;
   }
 
   get approvedLeads(): number {

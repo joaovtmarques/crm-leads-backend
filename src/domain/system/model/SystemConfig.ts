@@ -1,8 +1,11 @@
-import { RequiredFieldError } from "../errors/SystemErrors";
+import {
+  RequiredFieldError,
+  InvalidMoneyAmountError,
+} from "../errors/SystemErrors";
 
 export type SystemConfigProps = {
   id: string;
-  commissionPerLead: number;
+  commissionPerLeadCents: number;
   minLeadsForWithdrawal: number;
   emergencyCommission: boolean;
   updatedAt?: Date;
@@ -22,10 +25,17 @@ export class SystemConfig {
 
   private validate(): void {
     if (!this.props.id) throw new RequiredFieldError("id");
-    if (this.props.commissionPerLead < 0)
-      throw new RequiredFieldError("commissionPerLead");
-    if (this.props.minLeadsForWithdrawal < 0)
+
+    if (
+      !Number.isInteger(this.props.commissionPerLeadCents) ||
+      this.props.commissionPerLeadCents < 0
+    ) {
+      throw new InvalidMoneyAmountError(this.props.commissionPerLeadCents);
+    }
+
+    if (this.props.minLeadsForWithdrawal < 0) {
       throw new RequiredFieldError("minLeadsForWithdrawal");
+    }
   }
 
   toJSON(): SystemConfigProps {

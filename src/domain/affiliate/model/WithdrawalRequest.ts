@@ -13,7 +13,7 @@ export enum WithdrawalStatus {
 export type WithdrawalRequestProps = {
   id: string;
   affiliateId: string;
-  amount: number;
+  amountCents: number;
   status: WithdrawalStatus;
   createdAt: Date;
   updatedAt?: Date;
@@ -47,8 +47,13 @@ export class WithdrawalRequest {
     if (!this.props.id) throw new RequiredFieldError("id");
     if (!this.props.affiliateId?.trim())
       throw new RequiredFieldError("affiliateId");
-    if (this.props.amount <= 0)
-      throw new InvalidMoneyAmountError(this.props.amount);
+
+    if (
+      !Number.isInteger(this.props.amountCents) ||
+      this.props.amountCents <= 0
+    ) {
+      throw new InvalidMoneyAmountError(this.props.amountCents);
+    }
   }
 
   markAwaitingPayment(): void {

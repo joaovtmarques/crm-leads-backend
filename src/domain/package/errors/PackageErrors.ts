@@ -16,6 +16,14 @@ export class InvalidPackageLeadsError extends DomainError {
   }
 }
 
+export class InvalidMoneyAmountError extends DomainError {
+  readonly code = "INVALID_MONEY_AMOUNT";
+
+  constructor(amount: number) {
+    super(`Valor monetário inválido (em centavos): ${amount}.`);
+  }
+}
+
 export class PackageNotFoundError extends DomainError {
   readonly code = "PACKAGE_NOT_FOUND";
 

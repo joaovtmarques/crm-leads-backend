@@ -7,7 +7,7 @@ export type CommissionProps = {
   id: string;
   affiliateId: string;
   leadId: string;
-  value: number;
+  valueCents: number;
   createdAt: Date;
 };
 
@@ -36,8 +36,13 @@ export class Commission {
     if (!this.props.affiliateId?.trim())
       throw new RequiredFieldError("affiliateId");
     if (!this.props.leadId?.trim()) throw new RequiredFieldError("leadId");
-    if (this.props.value <= 0)
-      throw new InvalidMoneyAmountError(this.props.value);
+
+    if (
+      !Number.isInteger(this.props.valueCents) ||
+      this.props.valueCents <= 0
+    ) {
+      throw new InvalidMoneyAmountError(this.props.valueCents);
+    }
   }
 
   toJSON(): CommissionProps {
