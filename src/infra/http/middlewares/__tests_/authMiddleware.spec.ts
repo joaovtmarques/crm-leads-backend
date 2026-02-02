@@ -1,5 +1,5 @@
 import request from "supertest";
-import { createTestApp, generateTestToken } from "../__tests_/testApp";
+import { createTestApp, generateTestToken } from "../../__tests_/testApp";
 
 describe("authMiddleware", () => {
   beforeAll(() => {
