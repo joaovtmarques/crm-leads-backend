@@ -34,7 +34,6 @@ export class MercadoPagoGateway implements PaymentGateway {
     const body: any = {
       external_reference: input.externalReference,
       payer: { email: input.payerEmail },
-      notification_url: input.notificationUrl,
       items: [
         {
           title: input.title,
@@ -43,6 +42,10 @@ export class MercadoPagoGateway implements PaymentGateway {
         },
       ],
     };
+
+    if (input.notificationUrl) {
+      body.notification_url = input.notificationUrl;
+    }
 
     const result: any = await this.preference.create({ body });
 
