@@ -1,0 +1,94 @@
+import request from "supertest";
+
+import type { ListPackagesUseCase } from "@/domain/package/usecase/list/ListPackagesUseCase";
+import { UserRole } from "@/domain/user/enums/UserRole";
+import { User } from "@/domain/user/model/User";
+import type { UserRepository } from "@/domain/user/repository/UserRepository";
+import { createTestApp, generateTestToken } from "../../__tests_/testApp";
+import { createPackageRouter } from "../package.routes";
+
+describe("GET /packages", () => {
+  beforeAll(() => {
+    process.env.JWT_ACCESS_SECRET = "test-secret";
+  });
+
+  function setup(deps: {
+    listPackagesUseCase: ListPackagesUseCase;
+    userRepository: UserRepository;
+  }) {
+    const app = createTestApp();
+
+    app.use("/packages", createPackageRouter(deps));
+
+    return app;
+  }
+
+  it("should return 401 when not authenticated", async () => {
+    const app = setup({
+      listPackagesUseCase: {
+        execute: async () => ({ packages: [] }),
+      },
+      userRepository: {
+        create: async () => undefined,
+        save: async () => undefined,
+        findById: async () => null,
+        findByEmail: async () => null,
+        existsByEmail: async () => false,
+      },
+    });
+
+    const res = await request(app).get("/packages");
+
+    expect(res.status).toBe(401);
+  });
+
+  it("should return packages when authenticated and user is active", async () => {
+    const listPackagesUseCase: ListPackagesUseCase = {
+      execute: async () => ({
+        packages: [
+          {
+            id: "p1",
+            name: "Basic",
+            totalLeads: 10,
+            priceCents: 1000,
+            pricePerLeadCents: 100,
+            highlight: false,
+          },
+        ],
+      }),
+    };
+
+    const activeUser = User.create({
+      id: "u1",
+      name: "User",
+      email: "user@test.com",
+      password: "hash",
+      phone: "11999999999",
+      role: UserRole.CONSULTANT,
+      credits: 0,
+    });
+
+    const userRepository: UserRepository = {
+      create: async () => undefined,
+      save: async () => undefined,
+      findById: async (id) => (id === "u1" ? activeUser : null),
+      findByEmail: async () => null,
+      existsByEmail: async () => false,
+    };
+
+    const app = setup({ listPackagesUseCase, userRepository });
+
+    const token = generateTestToken({
+      sub: "u1",
+      role: UserRole.CONSULTANT,
+    });
+
+    const res = await request(app)
+      .get("/packages")
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.packages).toHaveLength(1);
+    expect(res.body.packages[0].priceCents).toBe(1000);
+  });
+});

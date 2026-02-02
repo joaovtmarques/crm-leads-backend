@@ -6,18 +6,30 @@ import { Router } from "express";
 import { PackageController } from "../controllers/PackageController";
 import { authMiddleware } from "../middlewares/authMiddleware";
 import { createUserContextMiddleware } from "../middlewares/userContextMiddleware";
+import type { ListPackagesUseCase } from "@/domain/package/usecase/list/ListPackagesUseCase";
+import type { UserRepository } from "@/domain/user/repository/UserRepository";
 
-const router = Router();
+type CreatePackageRouterDeps = {
+  listPackagesUseCase: ListPackagesUseCase;
+  userRepository: UserRepository;
+};
+
+export function createPackageRouter(deps: CreatePackageRouterDeps): Router {
+  const router = Router();
+
+  const userContext = createUserContextMiddleware(deps.userRepository);
+  const controller = new PackageController(deps.listPackagesUseCase);
+
+  router.get("/", authMiddleware, userContext, controller.list);
+
+  return router;
+}
 
 const packageRepository = new PrismaPackageRepository(prisma);
 const userRepository = new PrismaUserRepository(prisma);
-
 const listPackagesUseCase = new ListPackagesUseCaseImpl(packageRepository);
 
-const userContext = createUserContextMiddleware(userRepository);
-
-const controller = new PackageController(listPackagesUseCase);
-
-router.get("/", authMiddleware, userContext, controller.list);
-
-export { router as packageRouter };
+export const packageRouter = createPackageRouter({
+  listPackagesUseCase,
+  userRepository,
+});
