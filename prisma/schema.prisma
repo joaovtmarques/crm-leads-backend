@@ -32,6 +32,17 @@ enum PurchaseType {
   BONUS
 }
 
+enum PaymentProvider {
+  MERCADOPAGO
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
 model User {
   id       String   @id @default(cuid())
   name     String
@@ -53,6 +64,7 @@ model User {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   refreshTokens RefreshToken[]
+  payments      Payment[]
 }
 
 model ConsultantProfile {
@@ -124,7 +136,8 @@ model Package {
 
   purchases Purchase[]
 
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
+  payments  Payment[]
 }
 
 model Purchase {
@@ -186,4 +199,29 @@ model RefreshToken {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+model Payment {
+  id       String          @id @default(cuid())
+  provider PaymentProvider
+  status   PaymentStatus   @default(PENDING)
+
+  userId    String
+  packageId String
+
+  amountCents       Int
+  externalReference String @unique
+
+  providerPreferenceId String?
+  providerPaymentId    String? @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id])
+  package Package @relation(fields: [packageId], references: [id])
+
+  @@index([userId])
+  @@index([packageId])
+  @@index([status])
 }
