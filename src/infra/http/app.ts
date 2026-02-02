@@ -1,8 +1,9 @@
-import express from "express";
 import cookieParser from "cookie-parser";
-import helmet from "helmet";
 import cors from "cors";
+import express from "express";
+import helmet from "helmet";
 import { authRouter } from "./routes/auth.routes";
+import { userRouter } from "./routes/user.routes";
 
 const app = express();
 
@@ -18,5 +19,6 @@ app.use(
 );
 
 app.use("/auth", authRouter);
+app.use("/users", userRouter);
 
 export { app };
