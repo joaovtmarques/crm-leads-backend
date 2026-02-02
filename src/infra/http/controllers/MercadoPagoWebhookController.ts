@@ -5,20 +5,22 @@ export class MercadoPagoWebhookController {
   constructor(private readonly handleWebhookUseCase: HandleWebhookUseCase) {}
 
   handle = async (req: Request, res: Response): Promise<Response> => {
-    const paymentId = req.body?.data?.id;
+    try {
+      const paymentId = req.body?.data?.id;
 
-    if (!paymentId) {
-      return res.status(400).json({
-        message: "Payload inválido.",
+      if (!paymentId) {
+        return res.sendStatus(200);
+      }
+
+      await this.handleWebhookUseCase.execute({
+        provider: "MERCADOPAGO",
+        paymentId: String(paymentId),
       });
+
+      return res.sendStatus(204);
+    } catch (error) {
+      console.error("[MercadoPagoWebhook]", error);
+      return res.sendStatus(200);
     }
-
-    await this.handleWebhookUseCase.execute({
-      provider: "MERCADOPAGO",
-      paymentId: String(paymentId),
-    });
-
-    // MercadoPago espera 200 rápido
-    return res.status(200).json({ ok: true });
   };
 }

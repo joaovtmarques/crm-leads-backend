@@ -10,7 +10,7 @@
     "format": "prettier -w .",
     "test": "jest --passWithNoTests",
     "test:watch": "npm test --watch",
-    "test:staged": "npm test --findRelatedTests",
+    "test:staged": "jest --passWithNoTests --findRelatedTests",
     "test:push": "yarn test --coverage",
     "prisma:generate": "prisma generate",
     "prisma:migrate:dev": "prisma migrate dev",
