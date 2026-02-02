@@ -1,12 +1,8 @@
+import { PurchaseType } from "../enums/PurchaseType";
 import {
   InvalidPurchaseRemainingError,
   RequiredFieldError,
 } from "../errors/PurchaseErrors";
-
-export enum PurchaseType {
-  PAID = "PAID",
-  BONUS = "BONUS",
-}
 
 export type PurchaseProps = {
   id: string;
@@ -29,7 +25,6 @@ export class Purchase {
     input: Omit<PurchaseProps, "type" | "createdAt"> & {
       type?: PurchaseType;
       createdAt?: Date;
-      // eslint-disable-next-line comma-dangle
     }
   ): Purchase {
     const now = new Date();

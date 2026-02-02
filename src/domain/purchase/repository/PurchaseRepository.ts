@@ -7,4 +7,9 @@ export interface PurchaseRepository {
   findById(id: string): Promise<Purchase | null>;
   findByUserId(userId: string): Promise<Purchase[]>;
   findOldestWithRemaining(userId: string): Promise<Purchase | null>;
+  existsByUserAndPackageCreatedAt(
+    userId: string,
+    packageId: string,
+    createdAtIso: string
+  ): Promise<boolean>;
 }
