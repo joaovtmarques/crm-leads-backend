@@ -1,47 +1,85 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+
+import crypto from "node:crypto";
 import request from "supertest";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/infra/prisma/prismaClient";
-import { createTestApp } from "./testApp";
 
-const getPaymentMock = jest.fn();
+const mpPaymentGetMock = jest.fn();
 
-jest.mock("@/infra/mercadopago/MercadoPagoGateway", () => {
+jest.mock("mercadopago", () => {
   return {
-    MercadoPagoGateway: jest.fn().mockImplementation(() => ({
-      createCheckout: jest.fn(),
-      getPayment: getPaymentMock,
+    __esModule: true,
+    MercadoPagoConfig: jest.fn().mockImplementation(() => ({})),
+    Preference: jest.fn().mockImplementation(() => ({
+      create: jest.fn(),
+    })),
+    Payment: jest.fn().mockImplementation(() => ({
+      get: mpPaymentGetMock,
     })),
   };
 });
 
+// Import do app DEPOIS do mock (mas fora do teste, pra não duplicar runtime)
+const { createTestApp } = require("./testApp");
+const app = createTestApp();
+
 describe("POST /webhooks/mercadopago", () => {
+  let userId: string;
+  let packageId: string;
+  let paymentId: string;
+  let externalRef: string;
+
   beforeEach(async () => {
-    // garante que o app/router vai ser recarregado com o mock acima
-    jest.resetModules();
+    userId = `u_${crypto.randomUUID()}`;
+    packageId = `pkg_${crypto.randomUUID()}`;
+    paymentId = `pay_${crypto.randomUUID()}`;
+    externalRef = `ext_${crypto.randomUUID()}`;
 
-    await prisma.purchase.deleteMany({});
-    await prisma.payment.deleteMany({});
+    mpPaymentGetMock.mockReset();
 
-    getPaymentMock.mockReset();
+    // limpa SOMENTE o que for do teste (por ids)
+    await prisma.purchase.deleteMany({
+      where: { userId, packageId },
+    });
+
+    await prisma.payment.deleteMany({
+      where: { externalReference: externalRef },
+    });
+
+    await prisma.package.deleteMany({
+      where: { id: packageId },
+    });
+
+    await prisma.user.deleteMany({
+      where: { id: userId },
+    });
+  });
+
+  afterEach(async () => {
+    // cleanup defensivo
+    await prisma.purchase.deleteMany({
+      where: { userId, packageId },
+    });
+
+    await prisma.payment.deleteMany({
+      where: { externalReference: externalRef },
+    });
+
+    await prisma.package.deleteMany({
+      where: { id: packageId },
+    });
+
+    await prisma.user.deleteMany({
+      where: { id: userId },
+    });
   });
 
   it("should apply credits and create purchase when payment is approved", async () => {
-    const app = createTestApp();
-
-    await prisma.user.upsert({
-      where: { id: "u1" },
-      update: {
-        email: "user@test.com",
-        password: "hash",
-        name: "Test User",
-        phone: "1234567890",
-        role: "CONSULTANT",
-        active: true,
-        credits: 0,
-      },
-      create: {
-        id: "u1",
-        email: "user@test.com",
+    await prisma.user.create({
+      data: {
+        id: userId,
+        email: `${userId}@test.com`,
         password: "hash",
         name: "Test User",
         phone: "1234567890",
@@ -51,20 +89,10 @@ describe("POST /webhooks/mercadopago", () => {
       },
     });
 
-    await prisma.package.upsert({
-      where: { id: "pkg1" },
-      update: {
-        name: "Basic",
-        leads: 10,
-        bonus: 0,
-        totalLeads: 10,
-        price: new Prisma.Decimal("10.00"),
-        order: 1,
-        active: true,
-      },
-      create: {
-        id: "pkg1",
-        name: "Basic",
+    await prisma.package.create({
+      data: {
+        id: packageId,
+        name: `Basic-${packageId}`,
         leads: 10,
         bonus: 0,
         totalLeads: 10,
@@ -76,21 +104,21 @@ describe("POST /webhooks/mercadopago", () => {
 
     await prisma.payment.create({
       data: {
-        id: "pay1",
-        userId: "u1",
-        packageId: "pkg1",
+        id: paymentId,
+        userId,
+        packageId,
         provider: "MERCADOPAGO",
         status: "PENDING",
-        externalReference: "ext_ref_123",
+        externalReference: externalRef,
         amountCents: 1000,
         providerPaymentId: null,
       },
     });
 
-    getPaymentMock.mockResolvedValue({
+    mpPaymentGetMock.mockResolvedValue({
       id: "mp_pay_123",
       status: "approved",
-      externalReference: "ext_ref_123",
+      external_reference: externalRef,
     });
 
     const res = await request(app)
@@ -102,17 +130,25 @@ describe("POST /webhooks/mercadopago", () => {
 
     expect([200, 204]).toContain(res.status);
 
+    expect(mpPaymentGetMock).toHaveBeenCalledTimes(1);
+    expect(mpPaymentGetMock).toHaveBeenCalledWith({ id: "mp_pay_123" });
+
     const purchases = await prisma.purchase.findMany({
-      where: { userId: "u1", packageId: "pkg1" },
+      where: { userId, packageId },
     });
 
     expect(purchases.length).toBe(1);
     expect(purchases[0].remaining).toBe(10);
 
-    const user = await prisma.user.findUnique({ where: { id: "u1" } });
+    const user = await prisma.user.findUnique({ where: { id: userId } });
     expect(user?.credits).toBe(10);
 
-    const payment = await prisma.payment.findUnique({ where: { id: "pay1" } });
-    expect(payment?.status).toBe("APPROVED");
+    const payment = await prisma.payment.findUnique({
+      where: { externalReference: externalRef },
+    });
+
+    expect(payment).not.toBeNull();
+    expect(payment!.status).toBe("APPROVED");
+    expect(payment!.providerPaymentId).toBe("mp_pay_123");
   });
 });

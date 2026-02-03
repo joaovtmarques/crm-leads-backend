@@ -34,6 +34,8 @@ export class CreateUserUseCaseImpl implements CreateUserUseCase {
 
     const passwordHash = await bcrypt.hash(password, 10);
 
+    const initialCredits = input.initialCredits ?? 2;
+
     const user = User.create({
       id: crypto.randomUUID(),
       name,
@@ -43,7 +45,7 @@ export class CreateUserUseCaseImpl implements CreateUserUseCase {
       cpf: input.cpf ?? null,
       company: input.company ?? null,
       role: input.role,
-      credits: input.initialCredits ?? 0,
+      credits: initialCredits,
     });
 
     await this.userRepository.create(user);

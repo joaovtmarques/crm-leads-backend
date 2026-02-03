@@ -5,6 +5,8 @@ import { createUserContextMiddleware } from "../middlewares/userContextMiddlewar
 
 import { prisma } from "@/infra/prisma/prismaClient";
 import { PrismaUserRepository } from "@/infra/repositories/PrismaUserRepository";
+import { CreateUserUseCaseImpl } from "@/domain/user/usecase/create/CreateUserUseCaseImpl";
+import { UserController } from "../controllers/UserController";
 
 const router = Router();
 
@@ -28,5 +30,13 @@ router.get(
     });
   }
 );
+
+router.post("/", async (req, res) => {
+  const userRepository = new PrismaUserRepository(prisma);
+  const createUserUseCase = new CreateUserUseCaseImpl(userRepository);
+  const controller = new UserController(createUserUseCase);
+
+  return controller.create(req, res);
+});
 
 export { router as userRouter };
