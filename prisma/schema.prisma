@@ -43,6 +43,35 @@ enum PaymentStatus {
   CANCELLED
 }
 
+enum LeadAvailability {
+  AVAILABLE // aparece em "Leads Disponíveis"
+  REQUESTED // solicitado por consultor
+  APPROVED // aprovado pelo admin
+  CONSUMED // entregue ao consultor (consumiu crédito)
+}
+
+enum LeadProgressStatus {
+  NEW
+  CONTACTED
+  NEGOTIATING
+  FINISHED
+  NO_INTEREST
+}
+
+enum LeadRequestStatus {
+  PENDING
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum CommissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model User {
   id       String   @id @default(cuid())
   name     String
@@ -76,21 +105,27 @@ model ConsultantProfile {
   user  User   @relation(fields: [userId], references: [id])
   leads Lead[]
 
-  createdAt DateTime @default(now())
+  createdAt         DateTime           @default(now())
+  leadRequests      LeadRequest[]
+  affiliateProfiles AffiliateProfile[]
 }
 
 model AffiliateProfile {
-  id            String  @id @default(cuid())
-  userId        String  @unique
+  id           String  @id @default(cuid())
+  userId       String  @unique
+  consultantId String?
+
   balance       Decimal @default(0)
   approvedLeads Int     @default(0)
 
-  user        User                @relation(fields: [userId], references: [id])
+  user       User               @relation(fields: [userId], references: [id])
+  consultant ConsultantProfile? @relation(fields: [consultantId], references: [id])
+
   commissions Commission[]
   withdrawals WithdrawalRequest[]
+  leads       Lead[]
 
   createdAt DateTime @default(now())
-  leads     Lead[]
 }
 
 model Lead {
@@ -106,21 +141,53 @@ model Lead {
   city         String
   state        String
   notes        String?
-  urgent       Boolean @default(false)
 
-  status LeadStatus @default(NEW)
+  urgent       Boolean @default(false)
+  commissioned Boolean @default(false) // 🔥 lead comissionado (UI)
+
+  status       LeadStatus         @default(NEW) // status admin
+  availability LeadAvailability   @default(AVAILABLE)
+  progress     LeadProgressStatus @default(NEW) // pipeline do consultor
 
   consultantId String?
   affiliateId  String?
-
-  consultant   ConsultantProfile? @relation(fields: [consultantId], references: [id])
-  affiliate    AffiliateProfile?  @relation(fields: [affiliateId], references: [id])
   consumedById String?
-  consumedBy   User?              @relation(fields: [consumedById], references: [id])
 
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  consultant ConsultantProfile? @relation(fields: [consultantId], references: [id])
+  affiliate  AffiliateProfile?  @relation(fields: [affiliateId], references: [id])
+  consumedBy User?              @relation(fields: [consumedById], references: [id])
+
+  requests    LeadRequest[]
   commissions Commission[]
+
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  leadRequestItems LeadRequestItem[]
+}
+
+model LeadRequest {
+  id           String            @id @default(cuid())
+  consultantId String
+  status       LeadRequestStatus @default(PENDING)
+
+  consultant ConsultantProfile @relation(fields: [consultantId], references: [id])
+  items      LeadRequestItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  lead      Lead?    @relation(fields: [leadId], references: [id])
+  leadId    String?
+}
+
+model LeadRequestItem {
+  id            String @id @default(cuid())
+  leadRequestId String
+  leadId        String
+
+  leadRequest LeadRequest @relation(fields: [leadRequestId], references: [id])
+  lead        Lead        @relation(fields: [leadId], references: [id])
+
+  @@unique([leadRequestId, leadId])
 }
 
 model Package {
@@ -154,10 +221,14 @@ model Purchase {
 }
 
 model Commission {
-  id          String  @id @default(cuid())
+  id          String           @id @default(cuid())
   affiliateId String
   leadId      String
   value       Decimal
+  status      CommissionStatus @default(PENDING)
+
+  approvedAt DateTime?
+  approvedBy String?
 
   affiliate AffiliateProfile @relation(fields: [affiliateId], references: [id])
   lead      Lead             @relation(fields: [leadId], references: [id])
