@@ -12,4 +12,5 @@ module.exports = {
   transform: {
     "^.+\\.ts$": ["ts-jest", { tsconfig: "<rootDir>/tsconfig.json" }],
   },
+  setupFilesAfterEnv: ["<rootDir>/src/infra/http/__tests__/jest.setup.ts"],
 };

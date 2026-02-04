@@ -4,7 +4,7 @@ import type { ListPackagesUseCase } from "@/domain/package/usecase/list/ListPack
 import { UserRole } from "@/domain/user/enums/UserRole";
 import { User } from "@/domain/user/model/User";
 import type { UserRepository } from "@/domain/user/repository/UserRepository";
-import { createTestApp, generateTestToken } from "../../__tests_/testApp";
+import { createTestApp, generateTestToken } from "../../__tests__/testApp";
 import { createPackageRouter } from "../package.routes";
 
 describe("GET /packages", () => {
