@@ -106,4 +106,34 @@ export class PrismaPurchaseRepository implements PurchaseRepository {
 
     return count > 0;
   }
+
+  async findAvailableByUserId(userId: string): Promise<Purchase[]> {
+    const rows = await this.prisma.purchase.findMany({
+      where: {
+        userId,
+        remaining: { gt: 0 },
+      },
+      orderBy: { createdAt: "asc" },
+    });
+
+    return rows.map((r) =>
+      Purchase.create({
+        id: r.id,
+        userId: r.userId,
+        packageId: r.packageId,
+        remaining: r.remaining,
+        type: r.type as PurchaseType,
+        createdAt: r.createdAt,
+      })
+    );
+  }
+
+  async decrementRemaining(purchaseId: string, amount: number): Promise<void> {
+    await this.prisma.purchase.update({
+      where: { id: purchaseId },
+      data: {
+        remaining: { decrement: amount },
+      },
+    });
+  }
 }

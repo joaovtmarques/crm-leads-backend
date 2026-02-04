@@ -1,0 +1,6 @@
+export enum LeadAvailability {
+  AVAILABLE = "AVAILABLE",
+  REQUESTED = "REQUESTED",
+  APPROVED = "APPROVED",
+  CONSUMED = "CONSUMED",
+}

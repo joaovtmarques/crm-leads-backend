@@ -6,6 +6,7 @@ import { authRouter } from "./routes/auth.routes";
 import { userRouter } from "./routes/user.routes";
 import { packageRouter } from "./routes/package.routes";
 import { checkoutRouter } from "./routes/checkout.routes";
+import { leadRequestRouter } from "./routes/leadRequest.routes";
 
 const app = express();
 
@@ -24,5 +25,6 @@ app.use("/auth", authRouter);
 app.use("/users", userRouter);
 app.use("/packages", packageRouter);
 app.use("/", checkoutRouter);
+app.use("/lead-requests", leadRequestRouter());
 
 export { app };

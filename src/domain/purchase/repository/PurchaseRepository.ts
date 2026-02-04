@@ -12,4 +12,7 @@ export interface PurchaseRepository {
     packageId: string,
     createdAtIso: string
   ): Promise<boolean>;
+
+  findAvailableByUserId(userId: string): Promise<Purchase[]>;
+  decrementRemaining(purchaseId: string, amount: number): Promise<void>;
 }
