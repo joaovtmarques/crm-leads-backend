@@ -27,6 +27,28 @@ export type LeadFindManyParams = {
   pageSize: number;
 };
 
+export type ListConsumedByUserParams = {
+  userId: string;
+  page: number;
+  pageSize: number;
+};
+
+export type ListConsumedByUserRow = {
+  id: string;
+  name: string;
+  phone: string;
+  vehiclePlate: string;
+  vehicleType: string;
+  city: string;
+  state: string;
+  createdAt: Date;
+};
+
+export type ListConsumedByUserResult = {
+  total: number;
+  rows: ListConsumedByUserRow[];
+};
+
 export interface LeadRepository {
   findManyByIds(ids: string[]): Promise<LeadEntity[]>;
   setAvailabilityMany(params: {
@@ -35,4 +57,7 @@ export interface LeadRepository {
   }): Promise<void>;
   deliverToUser(params: { leadIds: string[]; userId: string }): Promise<void>;
   findMany(params: LeadFindManyParams): Promise<ListLeadsResult>;
+  listConsumedByUser(
+    params: ListConsumedByUserParams
+  ): Promise<ListConsumedByUserResult>;
 }
