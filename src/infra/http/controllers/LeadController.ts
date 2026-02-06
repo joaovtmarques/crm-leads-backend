@@ -1,10 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { LeadAvailability } from "@/domain/lead/enums/LeadAvailability";
 import type { ListLeadsUseCase } from "@/domain/lead/usecase/list/ListLeadsUseCase";
+import type { ListMyLeadsUseCase } from "@/domain/lead/usecase/listMy/ListMyLeadsUseCase";
 import type { Request, Response } from "express";
 
 export class LeadController {
-  constructor(private readonly listLeadsUseCase: ListLeadsUseCase) {}
+  constructor(
+    private readonly listLeadsUseCase: ListLeadsUseCase,
+    private readonly listMyLeadsUseCase: ListMyLeadsUseCase
+  ) {}
 
   index = async (req: Request, res: Response) => {
     const user = (req as any).user;
@@ -32,6 +36,25 @@ export class LeadController {
       role: user.role,
       availability,
       q,
+      page,
+      pageSize,
+    });
+
+    return res.status(200).json(result);
+  };
+
+  me = async (req: Request, res: Response) => {
+    const user = (req as any).user;
+
+    if (!user?.id) {
+      return res.status(401).json({ message: "Não autenticado." });
+    }
+
+    const page = req.query.page ? Number(req.query.page) : 1;
+    const pageSize = req.query.pageSize ? Number(req.query.pageSize) : 20;
+
+    const result = await this.listMyLeadsUseCase.execute({
+      userId: user.id,
       page,
       pageSize,
     });
