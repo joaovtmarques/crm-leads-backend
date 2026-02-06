@@ -2,6 +2,8 @@
 import type {
   LeadRepository,
   LeadEntity,
+  ListConsumedByUserParams,
+  ListConsumedByUserResult,
 } from "@/domain/lead/repository/LeadRepository";
 import type { LeadAvailability } from "@/domain/lead/enums/LeadAvailability";
 import type { PrismaClient } from "@prisma/client";
@@ -135,5 +137,38 @@ export class PrismaLeadRepository implements LeadRepository {
       pageSize,
       total,
     };
+  }
+
+  async listConsumedByUser(
+    params: ListConsumedByUserParams
+  ): Promise<ListConsumedByUserResult> {
+    const skip = (params.page - 1) * params.pageSize;
+
+    const where = {
+      consumedById: params.userId,
+      availability: "CONSUMED" as any,
+    };
+
+    const [total, rows] = await this.prisma.$transaction([
+      this.prisma.lead.count({ where }),
+      this.prisma.lead.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip,
+        take: params.pageSize,
+        select: {
+          id: true,
+          name: true,
+          phone: true,
+          vehiclePlate: true,
+          vehicleType: true,
+          city: true,
+          state: true,
+          createdAt: true,
+        },
+      }),
+    ]);
+
+    return { total, rows };
   }
 }
