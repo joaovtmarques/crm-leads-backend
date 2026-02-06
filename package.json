@@ -12,6 +12,7 @@
     "test:watch": "npm test --watch",
     "test:staged": "jest --passWithNoTests --findRelatedTests --runInBand",
     "test:push": "yarn test --coverage",
+    "test:e2e": "jest --runInBand src/infra/http/__tests__",
     "prisma:generate": "prisma generate",
     "prisma:migrate:dev": "prisma migrate dev",
     "prisma:migrate:deploy": "prisma migrate deploy",

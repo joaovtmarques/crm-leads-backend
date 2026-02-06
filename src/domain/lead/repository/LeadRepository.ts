@@ -1,8 +1,30 @@
 import type { LeadAvailability } from "../enums/LeadAvailability";
+import type { LeadProgressStatus } from "../enums/LeadProgressStatus";
+import type { LeadStatus } from "../model/Lead";
+import type { ListLeadsResult } from "../usecase/list/ListLeadsUseCase";
 
 export type LeadEntity = {
   id: string;
+  name: string;
+  email: string | null;
+  phone: string;
+  vehiclePlate: string;
+  vehicleType: string;
+  city: string;
+  state: string;
+  notes: string | null;
+  urgent: boolean;
+  status: LeadStatus;
   availability: LeadAvailability;
+  progress: LeadProgressStatus;
+  createdAt: string;
+};
+
+export type LeadFindManyParams = {
+  availability: LeadAvailability;
+  q?: string;
+  page: number;
+  pageSize: number;
 };
 
 export interface LeadRepository {
@@ -12,4 +34,5 @@ export interface LeadRepository {
     availability: LeadAvailability;
   }): Promise<void>;
   deliverToUser(params: { leadIds: string[]; userId: string }): Promise<void>;
+  findMany(params: LeadFindManyParams): Promise<ListLeadsResult>;
 }

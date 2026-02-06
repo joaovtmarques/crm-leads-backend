@@ -3,10 +3,11 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import { authRouter } from "./routes/auth.routes";
-import { userRouter } from "./routes/user.routes";
-import { packageRouter } from "./routes/package.routes";
 import { checkoutRouter } from "./routes/checkout.routes";
+import { leadRouter } from "./routes/lead.routes";
 import { leadRequestRouter } from "./routes/leadRequest.routes";
+import { packageRouter } from "./routes/package.routes";
+import { userRouter } from "./routes/user.routes";
 
 const app = express();
 
@@ -26,5 +27,6 @@ app.use("/users", userRouter);
 app.use("/packages", packageRouter);
 app.use("/", checkoutRouter);
 app.use("/lead-requests", leadRequestRouter());
+app.use("/leads", leadRouter());
 
 export { app };

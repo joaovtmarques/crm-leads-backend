@@ -1,0 +1,7 @@
+export enum LeadProgressStatus {
+  NEW = "NEW",
+  CONTACTED = "CONTACTED",
+  NEGOTIATING = "NEGOTIATING",
+  FINISHED = "FINISHED",
+  NO_INTEREST = "NO_INTEREST",
+}

@@ -1,22 +1,47 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type {
   LeadRepository,
   LeadEntity,
 } from "@/domain/lead/repository/LeadRepository";
 import type { LeadAvailability } from "@/domain/lead/enums/LeadAvailability";
 import type { PrismaClient } from "@prisma/client";
+import type { ListLeadsResult } from "@/domain/lead/usecase/list/ListLeadsUseCase";
+import type { LeadStatus } from "@/domain/lead/model/Lead";
+import type { LeadProgressStatus } from "@/domain/lead/enums/LeadProgressStatus";
+
+type FindManyArgs = {
+  availability?: LeadAvailability;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+};
 
 export class PrismaLeadRepository implements LeadRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async findManyByIds(ids: string[]): Promise<LeadEntity[]> {
-    const rows = await this.prisma.lead.findMany({
-      where: { id: { in: ids } },
-      select: { id: true, availability: true },
+  async findManyByIds(leadIds: string[]): Promise<LeadEntity[]> {
+    if (!leadIds?.length) return [];
+
+    const leads = await this.prisma.lead.findMany({
+      where: { id: { in: leadIds } },
+      orderBy: { createdAt: "asc" },
     });
 
-    return rows.map((r) => ({
-      id: r.id,
-      availability: r.availability as LeadAvailability,
+    return leads.map((l) => ({
+      id: l.id,
+      name: l.name,
+      email: l.email,
+      phone: l.phone,
+      vehiclePlate: l.vehiclePlate,
+      vehicleType: l.vehicleType,
+      city: l.city,
+      state: l.state,
+      notes: l.notes,
+      urgent: l.urgent,
+      status: l.status as unknown as LeadStatus,
+      availability: l.availability as unknown as LeadAvailability,
+      progress: l.progress as unknown as LeadProgressStatus,
+      createdAt: l.createdAt.toISOString(),
     }));
   }
 
@@ -58,5 +83,57 @@ export class PrismaLeadRepository implements LeadRepository {
     if (result.count !== leadIds.length) {
       throw new Error("Falha ao marcar todos os leads como REQUESTED.");
     }
+  }
+
+  async findMany(args: FindManyArgs): Promise<ListLeadsResult> {
+    const page = args.page ?? 1;
+    const pageSize = args.pageSize ?? 20;
+
+    const search = (args.search ?? "").trim();
+    const where: any = {};
+
+    if (args.availability) {
+      where.availability = args.availability as any;
+    }
+
+    if (search) {
+      where.OR = [
+        { name: { contains: search } },
+        { phone: { contains: search } },
+        { vehiclePlate: { contains: search } },
+      ];
+    }
+
+    const [leads, total] = await Promise.all([
+      this.prisma.lead.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.lead.count({ where }),
+    ]);
+
+    return {
+      leads: leads.map((l) => ({
+        id: l.id,
+        name: l.name,
+        email: l.email,
+        phone: l.phone,
+        vehiclePlate: l.vehiclePlate,
+        vehicleType: l.vehicleType,
+        city: l.city,
+        state: l.state,
+        notes: l.notes,
+        urgent: l.urgent,
+        status: l.status as unknown as LeadStatus,
+        availability: l.availability as unknown as LeadAvailability,
+        progress: l.progress as unknown as LeadProgressStatus,
+        createdAt: l.createdAt.toISOString(),
+      })),
+      page,
+      pageSize,
+      total,
+    };
   }
 }
