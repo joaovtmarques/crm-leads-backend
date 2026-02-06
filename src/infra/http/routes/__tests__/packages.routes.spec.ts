@@ -88,7 +88,16 @@ describe("GET /packages", () => {
       .set("Authorization", `Bearer ${token}`);
 
     expect(res.status).toBe(200);
-    expect(res.body.packages).toHaveLength(1);
+    expect(res.body.packages).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: "pkg1",
+          name: "Basic",
+          priceCents: 1000,
+        }),
+      ])
+    );
+
     expect(res.body.packages[0].priceCents).toBe(1000);
   });
 });
