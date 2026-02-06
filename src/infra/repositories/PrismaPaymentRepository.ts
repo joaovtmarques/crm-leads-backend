@@ -1,3 +1,4 @@
+import { PaymentNotFoundError } from "@/domain/payment/errors/PaymentErrors";
 import { Payment } from "@/domain/payment/model/Payment";
 import type { PaymentRepository } from "@/domain/payment/repository/PaymentRepository";
 import { PrismaClient } from "@prisma/client";
@@ -27,14 +28,24 @@ export class PrismaPaymentRepository implements PaymentRepository {
   async save(payment: Payment): Promise<void> {
     const data = payment.toJSON();
 
-    await this.prisma.payment.update({
-      where: { id: data.id },
+    const result = await this.prisma.payment.updateMany({
+      where: {
+        externalReference: data.externalReference,
+      },
       data: {
         status: data.status,
-        providerPreferenceId: data.providerPreferenceId,
         providerPaymentId: data.providerPaymentId,
+        providerPreferenceId: data.providerPreferenceId,
+        provider: data.provider,
+        userId: data.userId,
+        packageId: data.packageId,
+        amountCents: data.amountCents,
       },
     });
+
+    if (result.count === 0) {
+      throw new PaymentNotFoundError();
+    }
   }
 
   async findByExternalReference(
