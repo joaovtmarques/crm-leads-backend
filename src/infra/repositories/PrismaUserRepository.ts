@@ -96,4 +96,52 @@ export class PrismaUserRepository implements UserRepository {
 
     return count > 0;
   }
+
+  async list(params: {
+    role?: string;
+    active?: boolean;
+    q?: string;
+    page: number;
+    pageSize: number;
+  }): Promise<{ total: number; rows: any[] }> {
+    const page = Math.max(1, params.page);
+    const pageSize = Math.min(100, Math.max(1, params.pageSize));
+    const skip = (page - 1) * pageSize;
+
+    const where: any = {};
+
+    if (params.role) where.role = params.role;
+    if (typeof params.active === "boolean") where.active = params.active;
+
+    if (params.q && params.q.trim().length > 0) {
+      const q = params.q.trim();
+      where.OR = [
+        { name: { contains: q } },
+        { email: { contains: q } },
+        { phone: { contains: q } },
+      ];
+    }
+
+    const [total, rows] = await this.prisma.$transaction([
+      this.prisma.user.count({ where }),
+      this.prisma.user.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip,
+        take: pageSize,
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          role: true,
+          active: true,
+          credits: true,
+          createdAt: true,
+        },
+      }),
+    ]);
+
+    return { total, rows };
+  }
 }

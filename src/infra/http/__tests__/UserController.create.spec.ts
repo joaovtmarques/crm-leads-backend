@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   EmailAlreadyInUseError,
   RequiredFieldError,
@@ -6,6 +5,7 @@ import {
 import type { CreateUserUseCase } from "@/domain/user/usecase/create/CreateUserUseCase";
 import type { Request, Response } from "express";
 import { UserController } from "@/infra/http/controllers/UserController";
+import type { ListUsersUseCase } from "@/domain/user/usecase/list/ListUsersUseCase";
 
 function makeRes() {
   const res: Partial<Response> = {};
@@ -28,8 +28,11 @@ describe("UserController.create", () => {
     const createUserUseCase: CreateUserUseCase = {
       execute,
     } as any;
+    const listUsersUseCase: ListUsersUseCase = {
+      execute,
+    } as any;
 
-    const controller = new UserController(createUserUseCase);
+    const controller = new UserController(createUserUseCase, listUsersUseCase);
 
     const req = {
       body: {
@@ -79,8 +82,11 @@ describe("UserController.create", () => {
     const createUserUseCase: CreateUserUseCase = {
       execute,
     } as any;
+    const listUsersUseCase: ListUsersUseCase = {
+      execute,
+    } as any;
 
-    const controller = new UserController(createUserUseCase);
+    const controller = new UserController(createUserUseCase, listUsersUseCase);
 
     const req = {
       body: {
@@ -109,8 +115,11 @@ describe("UserController.create", () => {
     const createUserUseCase: CreateUserUseCase = {
       execute,
     } as any;
+    const listUsersUseCase: ListUsersUseCase = {
+      execute,
+    } as any;
 
-    const controller = new UserController(createUserUseCase);
+    const controller = new UserController(createUserUseCase, listUsersUseCase);
 
     const req = {
       body: {
@@ -138,8 +147,11 @@ describe("UserController.create", () => {
     const createUserUseCase: CreateUserUseCase = {
       execute,
     } as any;
+    const listUsersUseCase: ListUsersUseCase = {
+      execute,
+    } as any;
 
-    const controller = new UserController(createUserUseCase);
+    const controller = new UserController(createUserUseCase, listUsersUseCase);
 
     const req = {
       body: {

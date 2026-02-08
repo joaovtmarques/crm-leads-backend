@@ -3,19 +3,6 @@ const js = require("@eslint/js");
 const tseslint = require("typescript-eslint");
 
 module.exports = [
-  {
-    files: ["eslint.config.cjs"],
-    languageOptions: {
-      env: {
-        node: true,
-      },
-    },
-    rules: {
-      "no-undef": "off",
-      "@typescript-eslint/no-unused-vars": "off",
-    },
-  },
-
   js.configs.recommended,
   ...tseslint.configs.recommended,
 
@@ -30,10 +17,18 @@ module.exports = [
       },
     },
     rules: {
+      "@typescript-eslint/no-explicit-any": "off", // <-- AQUI
       semi: ["error", "always"],
       quotes: ["error", "double"],
-      "comma-dangle": ["off", "always-multiline"],
+      "comma-dangle": "off",
       "no-trailing-spaces": "error",
+    },
+  },
+
+  {
+    files: ["eslint.config.cjs"],
+    rules: {
+      "no-undef": "off",
     },
   },
 ];

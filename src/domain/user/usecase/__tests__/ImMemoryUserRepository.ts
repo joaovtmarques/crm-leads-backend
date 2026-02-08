@@ -38,4 +38,35 @@ export class InMemoryUserRepository implements UserRepository {
   getAll(): User[] {
     return [...this.items];
   }
+
+  async list(params: {
+    role?: string;
+    active?: boolean;
+    q?: string;
+    page: number;
+    pageSize: number;
+  }): Promise<{ total: number; rows: any[] }> {
+    const { page, pageSize, q, role, active } = params;
+    let filtered = this.items;
+
+    if (q) {
+      filtered = filtered.filter((user) =>
+        user.email.toLowerCase().includes(q.toLowerCase())
+      );
+    }
+
+    if (role !== undefined) {
+      filtered = filtered.filter((user) => user.role === role);
+    }
+
+    if (active !== undefined) {
+      filtered = filtered.filter((user) => user.active === active);
+    }
+
+    const total = filtered.length;
+    const start = (page - 1) * pageSize;
+    const rows = filtered.slice(start, start + pageSize);
+
+    return { total, rows };
+  }
 }

@@ -8,4 +8,12 @@ export interface UserRepository {
   findByEmail(email: string): Promise<User | null>;
 
   existsByEmail(email: string): Promise<boolean>;
+
+  list(params: {
+    role?: string;
+    active?: boolean;
+    q?: string;
+    page: number;
+    pageSize: number;
+  }): Promise<{ total: number; rows: any[] }>;
 }
