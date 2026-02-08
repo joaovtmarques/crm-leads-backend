@@ -1,5 +1,37 @@
-import { WithdrawalRequest } from "../model/WithdrawalRequest";
-import { WithdrawalStatus } from "../model/WithdrawalRequest";
+import {
+  WithdrawalRequest,
+  WithdrawalStatus,
+} from "../model/WithdrawalRequest";
+
+export type ListWithdrawalsParams = {
+  status?: WithdrawalStatus;
+  page: number;
+  pageSize: number;
+};
+
+export type ListWithdrawalsRow = {
+  id: string;
+  affiliateId: string;
+  amountCents: number;
+  status: WithdrawalStatus;
+  createdAt: Date;
+  updatedAt: Date;
+
+  affiliate: {
+    id: string;
+    user: {
+      id: string;
+      name: string;
+      email: string;
+      phone: string;
+    };
+  };
+};
+
+export type ListWithdrawalsResult = {
+  total: number;
+  rows: ListWithdrawalsRow[];
+};
 
 export interface WithdrawalRequestRepository {
   create(request: WithdrawalRequest): Promise<void>;
@@ -10,4 +42,6 @@ export interface WithdrawalRequestRepository {
     affiliateId: string,
     status?: WithdrawalStatus
   ): Promise<WithdrawalRequest[]>;
+
+  list(params: ListWithdrawalsParams): Promise<ListWithdrawalsResult>;
 }
