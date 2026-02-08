@@ -6,6 +6,7 @@ import type { CreateUserUseCase } from "@/domain/user/usecase/create/CreateUserU
 import type { Request, Response } from "express";
 import { UserController } from "@/infra/http/controllers/UserController";
 import type { ListUsersUseCase } from "@/domain/user/usecase/list/ListUsersUseCase";
+import type { UpdateUserStatusUseCase } from "@/domain/user/usecase/status/UpdateUserStatusUseCase";
 
 function makeRes() {
   const res: Partial<Response> = {};
@@ -31,8 +32,15 @@ describe("UserController.create", () => {
     const listUsersUseCase: ListUsersUseCase = {
       execute,
     } as any;
+    const updateUserUseCase: UpdateUserStatusUseCase = {
+      execute,
+    } as any;
 
-    const controller = new UserController(createUserUseCase, listUsersUseCase);
+    const controller = new UserController(
+      createUserUseCase,
+      listUsersUseCase,
+      updateUserUseCase
+    );
 
     const req = {
       body: {
@@ -78,15 +86,21 @@ describe("UserController.create", () => {
     const execute = jest
       .fn()
       .mockRejectedValue(new RequiredFieldError("email"));
-
     const createUserUseCase: CreateUserUseCase = {
       execute,
     } as any;
     const listUsersUseCase: ListUsersUseCase = {
       execute,
     } as any;
+    const updateUserUseCase: UpdateUserStatusUseCase = {
+      execute,
+    } as any;
 
-    const controller = new UserController(createUserUseCase, listUsersUseCase);
+    const controller = new UserController(
+      createUserUseCase,
+      listUsersUseCase,
+      updateUserUseCase
+    );
 
     const req = {
       body: {
@@ -111,15 +125,21 @@ describe("UserController.create", () => {
     const execute = jest
       .fn()
       .mockRejectedValue(new EmailAlreadyInUseError("email@test.com"));
-
     const createUserUseCase: CreateUserUseCase = {
       execute,
     } as any;
     const listUsersUseCase: ListUsersUseCase = {
       execute,
     } as any;
+    const updateUserUseCase: UpdateUserStatusUseCase = {
+      execute,
+    } as any;
 
-    const controller = new UserController(createUserUseCase, listUsersUseCase);
+    const controller = new UserController(
+      createUserUseCase,
+      listUsersUseCase,
+      updateUserUseCase
+    );
 
     const req = {
       body: {
@@ -143,15 +163,21 @@ describe("UserController.create", () => {
 
   test("should return 500 when an unknown error is thrown", async () => {
     const execute = jest.fn().mockRejectedValue(new Error("boom"));
-
     const createUserUseCase: CreateUserUseCase = {
       execute,
     } as any;
     const listUsersUseCase: ListUsersUseCase = {
       execute,
     } as any;
+    const updateUserUseCase: UpdateUserStatusUseCase = {
+      execute,
+    } as any;
 
-    const controller = new UserController(createUserUseCase, listUsersUseCase);
+    const controller = new UserController(
+      createUserUseCase,
+      listUsersUseCase,
+      updateUserUseCase
+    );
 
     const req = {
       body: {

@@ -16,4 +16,6 @@ export interface UserRepository {
     page: number;
     pageSize: number;
   }): Promise<{ total: number; rows: any[] }>;
+
+  updateActive(id: string, active: boolean): Promise<any>;
 }

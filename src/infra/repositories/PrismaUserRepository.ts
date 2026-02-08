@@ -144,4 +144,12 @@ export class PrismaUserRepository implements UserRepository {
 
     return { total, rows };
   }
+
+  async updateActive(id: string, active: boolean): Promise<any> {
+    return this.prisma.user.update({
+      where: { id },
+      data: { active },
+      select: { id: true, active: true },
+    });
+  }
 }

@@ -4,12 +4,14 @@ import {
 } from "@/domain/user/errors/UserErrors";
 import type { CreateUserUseCase } from "@/domain/user/usecase/create/CreateUserUseCase";
 import type { ListUsersUseCase } from "@/domain/user/usecase/list/ListUsersUseCase";
+import type { UpdateUserStatusUseCase } from "@/domain/user/usecase/status/UpdateUserStatusUseCase";
 import type { Request, Response } from "express";
 
 export class UserController {
   constructor(
     private readonly createUserUseCase: CreateUserUseCase,
-    private readonly listUsersUseCase: ListUsersUseCase
+    private readonly listUsersUseCase: ListUsersUseCase,
+    private readonly updateUserStatusUseCase: UpdateUserStatusUseCase
   ) {}
 
   create = async (req: Request, res: Response): Promise<Response> => {
@@ -81,6 +83,38 @@ export class UserController {
       return res
         .status(500)
         .json({ message: "Erro interno ao listar usuários." });
+    }
+  };
+
+  updateStatus = async (req: Request, res: Response): Promise<Response> => {
+    try {
+      const user = (req as any).user;
+      const userId = String(req.params.id);
+
+      const activeRaw = (req.body as any)?.active;
+      if (typeof activeRaw !== "boolean") {
+        return res
+          .status(400)
+          .json({ message: "Campo 'active' é obrigatório." });
+      }
+
+      const result = await this.updateUserStatusUseCase.execute({
+        requesterRole: user?.role as string,
+        userId,
+        active: activeRaw,
+      });
+
+      return res.status(200).json(result);
+    } catch (err: any) {
+      if (err?.name === "OnlyAdminsAllowedError") {
+        return res.status(403).json({ message: err.message });
+      }
+      if (err?.name === "UserNotFoundError") {
+        return res.status(404).json({ message: err.message });
+      }
+      return res
+        .status(500)
+        .json({ message: "Erro interno ao atualizar status do usuário." });
     }
   };
 }

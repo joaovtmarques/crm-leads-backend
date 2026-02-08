@@ -69,4 +69,12 @@ export class InMemoryUserRepository implements UserRepository {
 
     return { total, rows };
   }
+
+  async updateActive(id: string, active: boolean): Promise<any> {
+    const user = await this.findById(id);
+    if (user) {
+      const updatedUser = { ...user, active } as User;
+      await this.save(updatedUser);
+    }
+  }
 }

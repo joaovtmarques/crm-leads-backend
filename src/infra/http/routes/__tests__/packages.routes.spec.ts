@@ -35,6 +35,7 @@ describe("GET /packages", () => {
         findByEmail: async () => null,
         existsByEmail: async () => false,
         list: async () => ({ total: 0, rows: [] }),
+        updateActive: async () => undefined,
       },
     });
 
@@ -76,6 +77,7 @@ describe("GET /packages", () => {
       findByEmail: async () => null,
       existsByEmail: async () => false,
       list: async () => ({ total: 0, rows: [] }),
+      updateActive: async () => undefined,
     };
 
     const app = setup({ listPackagesUseCase, userRepository });
