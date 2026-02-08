@@ -3,11 +3,20 @@ import {
   RequiredFieldError,
 } from "../errors/AffiliateErrors";
 
+export enum CommissionStatus {
+  PENDING = "PENDING",
+  APPROVED = "APPROVED",
+  REJECTED = "REJECTED",
+}
+
 export type CommissionProps = {
   id: string;
   affiliateId: string;
   leadId: string;
   valueCents: number;
+  status: CommissionStatus;
+  approvedAt?: Date;
+  approvedBy?: string;
   createdAt: Date;
 };
 
@@ -20,13 +29,18 @@ export class Commission {
   }
 
   static create(
-    // eslint-disable-next-line comma-dangle
-    input: Omit<CommissionProps, "createdAt"> & { createdAt?: Date }
+    input: Omit<CommissionProps, "status" | "createdAt"> & {
+      status?: CommissionStatus;
+      createdAt?: Date;
+      approvedAt?: Date;
+      approvedBy?: string;
+    }
   ): Commission {
     const now = new Date();
 
     return new Commission({
       ...input,
+      status: input.status ?? CommissionStatus.PENDING,
       createdAt: input.createdAt ?? now,
     });
   }
@@ -43,6 +57,32 @@ export class Commission {
     ) {
       throw new InvalidMoneyAmountError(this.props.valueCents);
     }
+  }
+
+  approve(adminUserId: string): void {
+    if (!adminUserId?.trim()) throw new RequiredFieldError("adminUserId");
+    this.props.status = CommissionStatus.APPROVED;
+    this.props.approvedAt = new Date();
+    this.props.approvedBy = adminUserId;
+  }
+
+  reject(adminUserId: string): void {
+    if (!adminUserId?.trim()) throw new RequiredFieldError("adminUserId");
+    this.props.status = CommissionStatus.REJECTED;
+    this.props.approvedAt = new Date();
+    this.props.approvedBy = adminUserId;
+  }
+
+  get id(): string {
+    return this.props.id;
+  }
+
+  get status(): CommissionStatus {
+    return this.props.status;
+  }
+
+  get valueCents(): number {
+    return this.props.valueCents;
   }
 
   toJSON(): CommissionProps {
