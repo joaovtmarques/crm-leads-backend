@@ -9,6 +9,7 @@ import { leadRequestRouter } from "./routes/leadRequest.routes";
 import { packageRouter } from "./routes/package.routes";
 import { userRouter } from "./routes/user.routes";
 import { meRouter } from "./routes/me.routes";
+import { adminRouter } from "./routes/admin.routes";
 
 const app = express();
 
@@ -30,5 +31,6 @@ app.use("/", checkoutRouter);
 app.use("/lead-requests", leadRequestRouter());
 app.use("/leads", leadRouter());
 app.use("/me", meRouter());
+app.use("/admin", adminRouter());
 
 export { app };
