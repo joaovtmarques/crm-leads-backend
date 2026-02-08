@@ -55,7 +55,8 @@ export function leadRequestRouter() {
     leadRequestRepo,
     leadRepo,
     purchaseRepo,
-    userCreditsRepo
+    userCreditsRepo,
+    consultantProfileRepo
   );
   const rejectUseCase = new RejectLeadRequestUseCaseImpl(
     leadRequestRepo,

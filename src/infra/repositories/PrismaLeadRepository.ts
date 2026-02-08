@@ -61,7 +61,7 @@ export class PrismaLeadRepository implements LeadRepository {
     leadIds: string[];
     userId: string;
   }): Promise<void> {
-    await this.prisma.lead.updateMany({
+    const result = await this.prisma.lead.updateMany({
       where: { id: { in: params.leadIds } },
       data: {
         availability: "CONSUMED",
@@ -69,6 +69,12 @@ export class PrismaLeadRepository implements LeadRepository {
         progress: "NEW",
       },
     });
+
+    if (result.count !== params.leadIds.length) {
+      throw new Error(
+        "Falha ao retornar os leads: alguns leads não estavam disponíveis para retorno."
+      );
+    }
   }
 
   async markAsRequested(leadIds: string[]): Promise<void> {

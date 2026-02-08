@@ -12,4 +12,13 @@ export class PrismaConsultantProfileRepository implements ConsultantProfileRepos
 
     return profile?.id ?? null;
   }
+
+  async findUserIdById(id: string): Promise<string | null> {
+    const found = await this.prisma.consultantProfile.findUnique({
+      where: { id },
+      select: { userId: true },
+    });
+
+    return found?.userId ?? null;
+  }
 }

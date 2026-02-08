@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type {
   ApproveLeadRequestUseCase,
   ApproveLeadRequestCommand,
@@ -15,13 +16,19 @@ import type { LeadRepository } from "@/domain/lead/repository/LeadRepository";
 import type { PurchaseRepository } from "@/domain/purchase/repository/PurchaseRepository";
 import type { UserCreditsRepository } from "@/domain/user/repository/UserCreditsRepository";
 import type { LeadRequestStatus } from "../../enums/LeadRequestStatus";
+import type { ConsultantProfileRepository } from "@/domain/consultant/repository/ConsultantProfileRepository";
+import { PrismaLeadRepository } from "@/infra/repositories/PrismaLeadRepository";
+import { PrismaLeadRequestRepository } from "@/infra/repositories/PrismaLeadRequestRepository";
+import { PrismaPurchaseRepository } from "@/infra/repositories/PrismaPurchaseRepository";
+import { PrismaUserCreditsRepository } from "@/infra/repositories/PrismaUserCreditsRepository";
 
 export class ApproveLeadRequestUseCaseImpl implements ApproveLeadRequestUseCase {
   constructor(
     private readonly leadRequestRepo: LeadRequestRepository,
     private readonly leadRepo: LeadRepository,
     private readonly purchaseRepo: PurchaseRepository,
-    private readonly userCreditsRepo: UserCreditsRepository
+    private readonly userCreditsRepo: UserCreditsRepository,
+    private readonly consultantProfileRepo: ConsultantProfileRepository
   ) {}
 
   async execute(
@@ -34,16 +41,13 @@ export class ApproveLeadRequestUseCaseImpl implements ApproveLeadRequestUseCase 
       throw new LeadRequestInvalidStatusError();
     }
 
-    const consultantProfile = await prisma.consultantProfile.findUnique({
-      where: { id: found.consultantId },
-      select: { userId: true },
-    });
-
-    if (!consultantProfile?.userId) {
+    const userId = await this.consultantProfileRepo.findUserIdById(
+      found.consultantId
+    );
+    if (!userId) {
       throw new LeadRequestNotFoundError();
     }
 
-    const userId = consultantProfile.userId;
     const leadCount = found.leadIds.length;
 
     const availableCredits = await this.userCreditsRepo.getCredits(userId);
@@ -57,24 +61,28 @@ export class ApproveLeadRequestUseCaseImpl implements ApproveLeadRequestUseCase 
       throw new NotEnoughCreditsError();
     }
 
-    await prisma.$transaction(async () => {
-      // Entrega os leads ao usuário (CONSUMED + consumedById + progress NEW)
-      await this.leadRepo.deliverToUser({ leadIds: found.leadIds, userId });
+    await prisma.$transaction(async (tx) => {
+      const leadRepoTx = new PrismaLeadRepository(tx as any);
+      const purchaseRepoTx = new PrismaPurchaseRepository(tx as any);
+      const userCreditsRepoTx = new PrismaUserCreditsRepository(tx as any);
+      const leadRequestRepoTx = new PrismaLeadRequestRepository(tx as any);
+
+      await leadRepoTx.deliverToUser({ leadIds: found.leadIds, userId });
 
       // Debita purchases FIFO
       let toDebit = leadCount;
       for (const p of purchases) {
         if (toDebit <= 0) break;
         const debitHere = Math.min(p.remaining, toDebit);
-        await this.purchaseRepo.decrementRemaining(p.id, debitHere);
+        await purchaseRepoTx.decrementRemaining(p.id, debitHere);
         toDebit -= debitHere;
       }
 
       // Debita saldo do user
-      await this.userCreditsRepo.decrementCredits(userId, leadCount);
+      await userCreditsRepoTx.decrementCredits(userId, leadCount);
 
       // Marca request como APPROVED
-      await this.leadRequestRepo.updateStatus(
+      await leadRequestRepoTx.updateStatus(
         command.requestId,
         "APPROVED" as LeadRequestStatus
       );
