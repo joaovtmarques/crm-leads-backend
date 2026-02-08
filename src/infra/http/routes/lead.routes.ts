@@ -10,6 +10,7 @@ import { PrismaUserRepository } from "@/infra/repositories/PrismaUserRepository"
 import { PrismaLeadRepository } from "@/infra/repositories/PrismaLeadRepository";
 import { UserRole } from "@/domain/user/enums/UserRole";
 import { ListMyLeadsUseCaseImpl } from "@/domain/lead/usecase/listMy/ListMyLeadsUseCaseImpl";
+import { CreateLeadUseCaseImpl } from "@/domain/lead/usecase/create/CreateLeadUseCaseImpl";
 
 export const leadRouter = () => {
   const router = Router();
@@ -19,12 +20,17 @@ export const leadRouter = () => {
 
   const listLeadsUseCase = new ListLeadsUseCaseImpl(leadRepo);
   const listMyLeadsUseCase = new ListMyLeadsUseCaseImpl(leadRepo);
+  const createLeadUseCase = new CreateLeadUseCaseImpl(leadRepo);
+
   const leadController = new LeadController(
     listLeadsUseCase,
-    listMyLeadsUseCase
+    listMyLeadsUseCase,
+    createLeadUseCase
   );
 
   router.use(authMiddleware, createUserContextMiddleware(userRepo));
+
+  router.post("/", requireRole([UserRole.ADMIN]), leadController.create);
 
   router.get(
     "/",

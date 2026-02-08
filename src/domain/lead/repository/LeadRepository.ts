@@ -54,7 +54,36 @@ export type CountConsumedByUserGroupedByProgressResult = {
   byProgress: Record<string, number>;
 };
 
+export type CreateLeadRepositoryParams = {
+  lead: {
+    name: string;
+    email?: string | null;
+    phone: string;
+
+    vehiclePlate: string;
+    vehicleBrand?: string | null;
+    vehicleModel?: string | null;
+    vehicleYear?: number | null;
+    vehicleType: string;
+
+    city: string;
+    state: string;
+
+    notes?: string | null;
+    urgent: boolean;
+    status: LeadStatus;
+  };
+};
+
+export type CreateLeadRepositoryResult = {
+  id: string;
+};
+
 export interface LeadRepository {
+  create(
+    params: CreateLeadRepositoryParams
+  ): Promise<CreateLeadRepositoryResult>;
+
   findManyByIds(ids: string[]): Promise<LeadEntity[]>;
   setAvailabilityMany(params: {
     leadIds: string[];

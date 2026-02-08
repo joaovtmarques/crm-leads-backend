@@ -1,9 +1,10 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import type {
   LeadRepository,
   LeadEntity,
   ListConsumedByUserParams,
   ListConsumedByUserResult,
+  CreateLeadRepositoryParams,
+  CreateLeadRepositoryResult,
 } from "@/domain/lead/repository/LeadRepository";
 import type { LeadAvailability } from "@/domain/lead/enums/LeadAvailability";
 import type { PrismaClient } from "@prisma/client";
@@ -20,6 +21,40 @@ type FindManyArgs = {
 
 export class PrismaLeadRepository implements LeadRepository {
   constructor(private readonly prisma: PrismaClient) {}
+
+  async create(
+    params: CreateLeadRepositoryParams
+  ): Promise<CreateLeadRepositoryResult> {
+    const created = await this.prisma.lead.create({
+      data: {
+        name: params.lead.name,
+        email: params.lead.email ?? null,
+        phone: params.lead.phone,
+
+        vehiclePlate: params.lead.vehiclePlate,
+        vehicleBrand: params.lead.vehicleBrand ?? null,
+        vehicleModel: params.lead.vehicleModel ?? null,
+        vehicleYear: params.lead.vehicleYear ?? null,
+        vehicleType: params.lead.vehicleType,
+
+        city: params.lead.city,
+        state: params.lead.state,
+
+        notes: params.lead.notes ?? null,
+
+        urgent: params.lead.urgent,
+        status: params.lead.status as any,
+
+        // defaults do schema:
+        // commissioned default false
+        // availability default AVAILABLE
+        // progress default NEW
+      },
+      select: { id: true },
+    });
+
+    return { id: created.id };
+  }
 
   async findManyByIds(leadIds: string[]): Promise<LeadEntity[]> {
     if (!leadIds?.length) return [];
