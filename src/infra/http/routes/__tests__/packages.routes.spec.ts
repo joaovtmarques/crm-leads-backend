@@ -6,6 +6,14 @@ import { User } from "@/domain/user/model/User";
 import type { UserRepository } from "@/domain/user/repository/UserRepository";
 import { createTestApp, generateTestToken } from "../../__tests__/testApp";
 import { createPackageRouter } from "../package.routes";
+import type {
+  UpdatePackageResult,
+  UpdatePackageUseCase,
+} from "@/domain/package/usecase/update/UpdatePackageUseCase";
+import type {
+  CreatePackageResult,
+  CreatePackageUseCase,
+} from "@/domain/package/usecase/create/CreatePackageUseCase";
 
 describe("GET /packages", () => {
   beforeAll(() => {
@@ -15,6 +23,8 @@ describe("GET /packages", () => {
   function setup(deps: {
     listPackagesUseCase: ListPackagesUseCase;
     userRepository: UserRepository;
+    updatePackageUseCase: UpdatePackageUseCase;
+    createPackageUseCase: CreatePackageUseCase;
   }) {
     const app = createTestApp();
 
@@ -36,6 +46,12 @@ describe("GET /packages", () => {
         existsByEmail: async () => false,
         list: async () => ({ total: 0, rows: [] }),
         updateActive: async () => undefined,
+      },
+      updatePackageUseCase: {
+        execute: async () => ({}) as UpdatePackageResult,
+      },
+      createPackageUseCase: {
+        execute: async () => ({}) as CreatePackageResult,
       },
     });
 
@@ -70,17 +86,24 @@ describe("GET /packages", () => {
       credits: 0,
     });
 
-    const userRepository: UserRepository = {
-      create: async () => undefined,
-      save: async () => undefined,
-      findById: async (id) => (id === "u1" ? activeUser : null),
-      findByEmail: async () => null,
-      existsByEmail: async () => false,
-      list: async () => ({ total: 0, rows: [] }),
-      updateActive: async () => undefined,
-    };
-
-    const app = setup({ listPackagesUseCase, userRepository });
+    const app = setup({
+      listPackagesUseCase,
+      userRepository: {
+        create: async () => undefined,
+        save: async () => undefined,
+        findById: async (id) => (id === "u1" ? activeUser : null),
+        findByEmail: async () => null,
+        existsByEmail: async () => false,
+        list: async () => ({ total: 0, rows: [] }),
+        updateActive: async () => undefined,
+      },
+      updatePackageUseCase: {
+        execute: async () => ({}) as UpdatePackageResult,
+      },
+      createPackageUseCase: {
+        execute: async () => ({}) as CreatePackageResult,
+      },
+    });
 
     const token = generateTestToken({
       sub: "u1",

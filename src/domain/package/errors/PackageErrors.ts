@@ -31,3 +31,11 @@ export class PackageNotFoundError extends DomainError {
     super(`Pacote não encontrado: ${packageId}.`);
   }
 }
+
+export class PackageNameAlreadyExistsError extends DomainError {
+  readonly code = "PACKAGE_NAME_ALREADY_EXISTS";
+
+  constructor(name: string) {
+    super(`Já existe um pacote com esse nome: ${name}.`);
+  }
+}
