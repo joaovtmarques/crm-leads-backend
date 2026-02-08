@@ -27,4 +27,7 @@ export interface LeadRequestRepository {
     requestId: string,
     status: LeadRequestStatus
   ): Promise<LeadRequestEntity>;
+  countByConsultantIdGroupedByStatus(
+    consultantId: string
+  ): Promise<Record<string, number>>;
 }

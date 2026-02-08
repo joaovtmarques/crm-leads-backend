@@ -177,4 +177,36 @@ export class PrismaLeadRepository implements LeadRepository {
 
     return { total, rows };
   }
+
+  async countConsumedByUserGroupedByProgress(userId: string): Promise<{
+    total: number;
+    byProgress: Record<string, number>;
+  }> {
+    const where = {
+      consumedById: userId,
+      availability: "CONSUMED" as any,
+    };
+
+    const [total, rows] = await this.prisma.$transaction([
+      this.prisma.lead.count({ where }),
+      this.prisma.lead.groupBy({
+        by: ["progress"],
+        orderBy: { progress: "asc" },
+        where,
+        _count: { _all: true },
+      }),
+    ]);
+
+    const byProgress: Record<string, number> = {};
+    const typedRows = rows as unknown as Array<{
+      progress: unknown;
+      _count: { _all: number };
+    }>;
+
+    for (const row of typedRows) {
+      byProgress[String(row.progress)] = row._count?._all ?? 0;
+    }
+
+    return { total, byProgress };
+  }
 }

@@ -113,4 +113,28 @@ export class PrismaLeadRequestRepository implements LeadRequestRepository {
       updatedAt: updated.updatedAt,
     };
   }
+
+  async countByConsultantIdGroupedByStatus(
+    consultantId: string
+  ): Promise<Record<string, number>> {
+    const rows = await this.prisma.leadRequest.groupBy({
+      by: ["status"],
+      where: { consultantId },
+      _count: { _all: true },
+    });
+
+    const result: Record<string, number> = {
+      PENDING: 0,
+      IN_REVIEW: 0,
+      APPROVED: 0,
+      REJECTED: 0,
+    };
+
+    for (const row of rows) {
+      const status = String(row.status);
+      result[status] = row._count._all;
+    }
+
+    return result;
+  }
 }

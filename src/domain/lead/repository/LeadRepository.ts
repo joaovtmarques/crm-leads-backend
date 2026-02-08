@@ -49,6 +49,11 @@ export type ListConsumedByUserResult = {
   rows: ListConsumedByUserRow[];
 };
 
+export type CountConsumedByUserGroupedByProgressResult = {
+  total: number;
+  byProgress: Record<string, number>;
+};
+
 export interface LeadRepository {
   findManyByIds(ids: string[]): Promise<LeadEntity[]>;
   setAvailabilityMany(params: {
@@ -60,4 +65,7 @@ export interface LeadRepository {
   listConsumedByUser(
     params: ListConsumedByUserParams
   ): Promise<ListConsumedByUserResult>;
+  countConsumedByUserGroupedByProgress(
+    userId: string
+  ): Promise<CountConsumedByUserGroupedByProgressResult>;
 }
