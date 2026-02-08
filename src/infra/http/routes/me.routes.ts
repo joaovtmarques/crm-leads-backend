@@ -9,9 +9,12 @@ import { PrismaUserCreditsRepository } from "@/infra/repositories/PrismaUserCred
 import { PrismaConsultantProfileRepository } from "@/infra/repositories/PrismaConsultantProfileRepository";
 import { PrismaLeadRequestRepository } from "@/infra/repositories/PrismaLeadRequestRepository";
 import { PrismaLeadRepository } from "@/infra/repositories/PrismaLeadRepository";
+import { PrismaMePurchasesRepository } from "@/infra/repositories/PrismaMePurchasesRepository";
 
 import { GetMyDashboardUseCaseImpl } from "@/domain/me/usecase/dashboard/GetMyDashboardUseCaseImpl";
 import { MeController } from "@/infra/http/controllers/MeController";
+import { ListMyPurchasesUseCaseImpl } from "@/domain/me/usecase/purchases/ListMyPurchasesUseCaseImpl";
+
 import { createUserContextMiddleware } from "../middlewares/userContextMiddleware";
 
 export function meRouter() {
@@ -22,6 +25,7 @@ export function meRouter() {
   const consultantProfileRepo = new PrismaConsultantProfileRepository(prisma);
   const leadRequestRepo = new PrismaLeadRequestRepository(prisma);
   const leadRepo = new PrismaLeadRepository(prisma);
+  const mePurchasesRepo = new PrismaMePurchasesRepository(prisma);
 
   const getMyDashboardUseCase = new GetMyDashboardUseCaseImpl(
     userCreditsRepo,
@@ -30,12 +34,20 @@ export function meRouter() {
     leadRepo
   );
 
-  const controller = new MeController(getMyDashboardUseCase);
+  const listMyPurchasesUseCase = new ListMyPurchasesUseCaseImpl(
+    mePurchasesRepo
+  );
+
+  const controller = new MeController(
+    getMyDashboardUseCase,
+    listMyPurchasesUseCase
+  );
 
   router.use(authMiddleware);
   router.use(createUserContextMiddleware(userRepo));
 
   router.get("/dashboard", controller.dashboard);
+  router.get("/purchases", controller.purchases);
 
   return router;
 }
