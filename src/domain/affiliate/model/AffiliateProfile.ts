@@ -23,7 +23,6 @@ export class AffiliateProfile {
     input: Omit<
       AffiliateProfileProps,
       "balanceCents" | "approvedLeads" | "createdAt"
-      // eslint-disable-next-line comma-dangle
     > & { balanceCents?: number; approvedLeads?: number; createdAt?: Date }
   ): AffiliateProfile {
     const now = new Date();
@@ -54,6 +53,16 @@ export class AffiliateProfile {
   incrementApprovedLeads(by: number = 1): void {
     if (by <= 0) throw new RequiredFieldError("by");
     this.props.approvedLeads += by;
+  }
+
+  debitBalanceCents(amountCents: number): void {
+    if (!Number.isInteger(amountCents) || amountCents <= 0)
+      throw new InvalidMoneyAmountError(amountCents);
+
+    if (this.props.balanceCents < amountCents)
+      throw new InvalidMoneyAmountError(amountCents);
+
+    this.props.balanceCents -= amountCents;
   }
 
   get id(): string {

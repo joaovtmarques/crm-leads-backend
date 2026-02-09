@@ -12,6 +12,7 @@ import { meRouter } from "./routes/me.routes";
 import { adminRouter } from "./routes/admin.routes";
 import { affiliateRouter } from "./routes/affiliate.routes";
 import { adminPaymentsRouter } from "./routes/adminPayments.routes";
+import { withdrawalRouter } from "./routes/withdrawal.routes";
 
 const app = express();
 
@@ -36,5 +37,6 @@ app.use("/me", meRouter());
 app.use("/admin", adminRouter());
 app.use("/affiliates", affiliateRouter());
 app.use("/admin/payments", adminPaymentsRouter());
+app.use("/withdrawals", withdrawalRouter());
 
 export { app };

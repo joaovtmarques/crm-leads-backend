@@ -10,6 +10,7 @@ import { PrismaUserRepository } from "@/infra/repositories/PrismaUserRepository"
 import { GetAdminDashboardUseCaseImpl } from "@/domain/admin/usecase/dashboard/GetAdminDashboardUseCaseImpl";
 import { AdminController } from "@/infra/http/controllers/AdminController";
 import { createUserContextMiddleware } from "../middlewares/userContextMiddleware";
+import { adminPaymentsRouter } from "./adminPayments.routes";
 
 export function adminRouter() {
   const router = Router();
@@ -26,6 +27,7 @@ export function adminRouter() {
   router.use(createUserContextMiddleware(userRepo));
 
   router.get("/dashboard", controller.dashboard);
+  router.use("/payments", adminPaymentsRouter());
 
   return router;
 }
