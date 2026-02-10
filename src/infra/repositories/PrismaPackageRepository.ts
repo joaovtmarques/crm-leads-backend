@@ -105,4 +105,25 @@ export class PrismaPackageRepository implements PackageRepository {
       })
     );
   }
+
+  async findAll(): Promise<Package[]> {
+    const records = await this.prisma.package.findMany({
+      orderBy: { order: "asc" },
+    });
+
+    return records.map((record) =>
+      Package.create({
+        id: record.id,
+        name: record.name,
+        leads: record.leads,
+        bonus: record.bonus,
+        totalLeads: record.totalLeads,
+        priceCents: Math.round(Number(record.price) * 100),
+        order: record.order,
+        active: record.active,
+        highlight: record.highlight,
+        createdAt: record.createdAt,
+      })
+    );
+  }
 }

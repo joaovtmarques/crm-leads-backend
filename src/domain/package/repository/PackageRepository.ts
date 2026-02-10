@@ -7,4 +7,5 @@ export interface PackageRepository {
   findById(id: string): Promise<Package | null>;
   findByName(name: string): Promise<Package | null>;
   findActive(): Promise<Package[]>;
+  findAll(): Promise<Package[]>;
 }

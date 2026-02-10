@@ -20,8 +20,18 @@ export class PackageController {
     private readonly updatePackageUseCase: UpdatePackageUseCase
   ) {}
 
-  list = async (_req: Request, res: Response): Promise<Response> => {
-    const result = await this.listPackagesUseCase.execute({});
+  list = async (req: Request, res: Response): Promise<Response> => {
+    const user = (req as any).user;
+
+    const includeInactiveParam = req.query.includeInactive;
+    const includeInactive =
+      user?.role === "ADMIN" &&
+      (includeInactiveParam === "true" || includeInactiveParam === "1");
+
+    const result = await this.listPackagesUseCase.execute({
+      includeInactive,
+    });
+
     return res.status(200).json(result);
   };
 

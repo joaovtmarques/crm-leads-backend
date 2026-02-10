@@ -10,18 +10,26 @@ export class ListPackagesUseCaseImpl implements ListPackagesUseCase {
     const includeInactive = command.includeInactive === true;
 
     const packages = includeInactive
-      ? await this.packageRepository.findActive()
+      ? await this.packageRepository.findAll()
       : await this.packageRepository.findActive();
 
     return {
-      packages: packages.map((pkg) => ({
-        id: pkg.id,
-        name: pkg.toJSON().name,
-        totalLeads: pkg.totalLeads,
-        priceCents: pkg.priceCents,
-        pricePerLeadCents: pkg.pricePerLeadCents,
-        highlight: pkg.toJSON().highlight,
-      })),
+      packages: packages.map((pkg) => {
+        const data = pkg.toJSON();
+
+        return {
+          id: pkg.id,
+          name: data.name,
+          totalLeads: pkg.totalLeads,
+          priceCents: pkg.priceCents,
+          pricePerLeadCents: pkg.pricePerLeadCents,
+          highlight: data.highlight,
+          order: data.order,
+          active: data.active,
+          leads: data.leads,
+          bonus: data.bonus,
+        };
+      }),
     };
   }
 }

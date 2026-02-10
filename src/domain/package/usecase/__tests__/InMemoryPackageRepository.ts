@@ -26,4 +26,8 @@ export class InMemoryPackageRepository implements PackageRepository {
   async findActive(): Promise<Package[]> {
     return this.items.filter((p) => p.toJSON().active);
   }
+
+  async findAll(): Promise<Package[]> {
+    return this.items;
+  }
 }
